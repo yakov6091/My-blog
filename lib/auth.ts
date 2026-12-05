@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                         .limit(1);
 
                     if (!user || !user.passwordHash) {
-                        return null
+                        return null;
                     }
 
                     // Compare the typed password with the hashed password in DB
@@ -45,7 +45,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                         user.passwordHash
                     );
 
-                    if (!passwordsMatch) return null
+                    if (!passwordsMatch) return null;
 
                     // Return user object (Auth.js saves this into the JWT session token)
                     return {
@@ -64,4 +64,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     pages: {
         signIn: '/login' // We will build this page in the frontend phase
     },
+    callbacks: {
+        jwt({ token, user }) {
+            if (user) {
+                token.id = user.id;
+            }
+            return token;
+        },
+        session({ session, token }) {
+            if (session.user && token.id) {
+                session.user.id = token.id as string;
+            }
+            return session;
+        }
+    }
 });

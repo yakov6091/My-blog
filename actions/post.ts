@@ -1,5 +1,6 @@
 'use server'
 
+import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { posts } from "@/db/schema";
 import { insertPostSchema } from "@/db/zod";
@@ -50,12 +51,18 @@ export async function getPostBySlug(slug: string) {
 
 // Create new post
 export async function createPost(formData: FormData) {
-    // Read raw form input
+    const session = await auth();
+
+    if (!session?.user?.id) {
+        return { success: false, error: 'You must be logged in to create a post.' };
+    }
+
     const rawData = {
         title: formData.get('title')?.toString() || '',
         slug: formData.get('slug')?.toString() || '',
         content: formData.get('content')?.toString() || '',
-        userId: formData.get('userId')?.toString() || '', // pass a temporary user ID
+        // userId: formData.get('userId')?.toString() || '', // pass a temporary user ID
+        userId: session?.user?.id
     };
 
     // Validate input with Zod using safeParse
