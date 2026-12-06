@@ -99,9 +99,12 @@ export default async function HomePage() {
                 key={post.id}
                 className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm"
               >
-                <h2 className="text-xl font-semibold text-slate-800">
-                  {post.title}
-                </h2>
+                <Link href={`/posts/${post.slug}`}>
+                  <h2 className="text-xl font-semibold text-slate-800 hover:text-blue-600 transition-colors">
+                    {post.title}
+                  </h2>
+                </Link>
+
                 {post.content && (
                   <p className="mt-2 text-slate-600 line-clamp-3">
                     {post.content}
