@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import { posts } from "@/db/schema";
 import { insertPostSchema } from "@/db/zod";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from 'zod';
 
@@ -99,6 +99,11 @@ export async function createPost(formData: FormData) {
 
 // Update an exisiting post
 export async function updatePost(id: string, data: PostData) {
+    const session = await auth();
+    if (!session?.user?.id) {
+        return { success: false, error: 'You must be logged in to edit a post.' };
+    }
+
     try {
         await db
             .update(posts)
@@ -108,13 +113,11 @@ export async function updatePost(id: string, data: PostData) {
                 slug: data.slug,
                 updatedAt: new Date(),
             })
-            .where(eq(posts.id, id))
+            .where(and(eq(posts.id, id), eq(posts.userId, session.user.id)))
+            .returning({ id: posts.id });
 
-        try {
-            revalidatePath('/');
-        } catch (error) {
-
-        }
+        revalidatePath('/'); // Clears the cache for your root URL
+        revalidatePath(`/posts/${data.content}`); // Clears the cache for that specific post's dedicated page 
 
         return { success: true };
 
@@ -125,8 +128,20 @@ export async function updatePost(id: string, data: PostData) {
 };
 
 export async function deletePost(id: string) {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+        return { success: false, error: 'You must be logged in to delete a post.' };
+    }
     try {
-        await db.delete(posts).where(eq(posts.id, id));
+        const deleted = await db
+            .delete(posts)
+            .where(and(eq(posts.id, id), eq(posts.userId, session.user.id)))
+            .returning({ id: posts.id });
+
+        if (deleted.length === 0) {
+            return { success: false, error: 'Post not found or unauthorized' };
+        }
 
         try {
             revalidatePath('/');
