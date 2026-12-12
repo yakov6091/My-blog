@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updatePost } from "@/actions/post";
+import { formatSlug } from '@/lib/slug';
 
 type PostData = {
     id: string,
@@ -26,15 +27,6 @@ export default function EditPostForm({ post }: { post: PostData }) {
         error: ''
     });
 
-    function formatSlug(value: string) {
-        return value
-            .toLowerCase()
-            .trim()
-            .replace(/\s+/g, '-')         // spaces -> hyphens
-            .replace(/[^a-z0-9-]/g, '')   // strip invalid URL characters
-            .replace(/-+/g, '-')         // collapse multiple hyphens
-            .replace(/^-+|-+$/g, '');     // trim leading/trailing hyphens
-    }
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();

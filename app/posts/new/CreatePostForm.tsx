@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPost } from '@/actions/post';
+import { formatSlug } from '@/lib/slug';
 
 type FieldErrors = {
     title?: string[];
@@ -22,15 +23,6 @@ const INITIAL_FORM_STATE: FormState = {
     generalError: '',
 };
 
-function generateSlug(text: string) {
-    return text
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-');
-}
-
 export default function CreatePostForm() {
     const router = useRouter();
     const [title, setTitle] = useState('');
@@ -42,7 +34,7 @@ export default function CreatePostForm() {
     function handleTitleChange(value: string) {
         setTitle(value);
         if (autoSyncSlug) {
-            setSlug(generateSlug(value));
+            setSlug(formatSlug(value));
         }
     }
 
@@ -114,7 +106,7 @@ export default function CreatePostForm() {
                             const next = !autoSyncSlug;
                             setAutoSyncSlug(next);
                             if (next) {
-                                setSlug(generateSlug(title));
+                                setSlug(formatSlug(title));
                             }
                         }}
                         className="text-xs font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
