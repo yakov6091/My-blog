@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { posts, users } from "@/db/schema";
 import DeletePostButton from "./DeletePostButton";
 import { auth } from "@/lib/auth";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 type PostPageProps = {
     params: Promise<{ slug: string }>;
@@ -71,8 +72,8 @@ export default async function PostDetailPage({ params }: PostPageProps) {
                     </div>
                 </header>
 
-                <div className="text-slate-800 leading-relaxed whitespace-pre-wrap">
-                    {post.content}
+                <div className="text-slate-800 leading-relaxed">
+                    <MarkdownRenderer content={post.content} />
                 </div>
             </article>
         </div>
